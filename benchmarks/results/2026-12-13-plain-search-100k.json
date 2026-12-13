@@ -1,0 +1,124 @@
+{
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "baseline_commit": "e5e14dabb488e4666d621f04e320096ddf6858aa",
+  "optimized_revision": "The candidate-only SQLite lookup in the commit containing this profile.",
+  "dataset_seed": 42,
+  "queries_per_run": 36,
+  "profile_stage_queries_per_run": 6,
+  "command": "python -m benchmarks.profiler.plain_search --root <synthetic-brain> --repeats 6",
+  "first_query": "Fresh process, using the existing operating-system page cache.",
+  "runs": [
+    {
+      "revision": "baseline",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "python": "3.12.16",
+      "sqlite": "3.53.1",
+      "n_notes": 100000,
+      "index": {
+        "backend": "sqlite-fts5",
+        "bytes": 207908864
+      },
+      "first_query_ms": 522.21,
+      "subsequent_queries": {
+        "p50_ms": 556.33,
+        "p95_ms": 717.01,
+        "n_samples": 35
+      },
+      "mean_stage_ms": {
+        "query_parse": 0.051,
+        "sqlite_open": 0.114,
+        "config": 0.101,
+        "fts_scoring": 434.974,
+        "candidate_lengths": 73.679,
+        "result_metadata": 0.506,
+        "other_python_and_sqlite_close": 53.872
+      },
+      "peak_rss_mib": 43.45,
+      "results_sha256": "52483cf854bf5b387202ae48ed4f8efd0c6413fb26fdaaa7fd8ca3a977db80b7"
+    },
+    {
+      "revision": "optimized",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "python": "3.12.16",
+      "sqlite": "3.53.1",
+      "n_notes": 100000,
+      "index": {
+        "backend": "sqlite-fts5",
+        "bytes": 207908864
+      },
+      "first_query_ms": 347.33,
+      "subsequent_queries": {
+        "p50_ms": 380.12,
+        "p95_ms": 501.45,
+        "n_samples": 35
+      },
+      "mean_stage_ms": {
+        "query_parse": 0.041,
+        "sqlite_open": 0.12,
+        "config": 0.218,
+        "fts_scoring": 559.677,
+        "candidate_lengths": 1.454,
+        "result_metadata": 0.186,
+        "other_python_and_sqlite_close": 2.337
+      },
+      "peak_rss_mib": 23.25,
+      "results_sha256": "52483cf854bf5b387202ae48ed4f8efd0c6413fb26fdaaa7fd8ca3a977db80b7"
+    },
+    {
+      "revision": "optimized",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "python": "3.12.16",
+      "sqlite": "3.53.1",
+      "n_notes": 100000,
+      "index": {
+        "backend": "sqlite-fts5",
+        "bytes": 207908864
+      },
+      "first_query_ms": 376.9,
+      "subsequent_queries": {
+        "p50_ms": 375.31,
+        "p95_ms": 456.25,
+        "n_samples": 35
+      },
+      "mean_stage_ms": {
+        "query_parse": 0.035,
+        "sqlite_open": 0.084,
+        "config": 0.087,
+        "fts_scoring": 444.849,
+        "candidate_lengths": 0.646,
+        "result_metadata": 0.116,
+        "other_python_and_sqlite_close": 0.982
+      },
+      "peak_rss_mib": 23.21,
+      "results_sha256": "52483cf854bf5b387202ae48ed4f8efd0c6413fb26fdaaa7fd8ca3a977db80b7"
+    },
+    {
+      "revision": "baseline",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "python": "3.12.16",
+      "sqlite": "3.53.1",
+      "n_notes": 100000,
+      "index": {
+        "backend": "sqlite-fts5",
+        "bytes": 207908864
+      },
+      "first_query_ms": 579.41,
+      "subsequent_queries": {
+        "p50_ms": 530.72,
+        "p95_ms": 686.75,
+        "n_samples": 35
+      },
+      "mean_stage_ms": {
+        "query_parse": 0.037,
+        "sqlite_open": 0.111,
+        "config": 0.274,
+        "fts_scoring": 444.016,
+        "candidate_lengths": 84.744,
+        "result_metadata": 0.196,
+        "other_python_and_sqlite_close": 48.193
+      },
+      "peak_rss_mib": 42.93,
+      "results_sha256": "52483cf854bf5b387202ae48ed4f8efd0c6413fb26fdaaa7fd8ca3a977db80b7"
+    }
+  ]
+}
