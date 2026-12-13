@@ -1,3 +1,4 @@
+import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
@@ -60,6 +61,36 @@ class PersistentIndexTests(unittest.TestCase):
             self.assertEqual(top["title"], "Reranking")
             self.assertEqual(top["summary"], "Reranking.")  # metadata travels with the hit
             self.assertGreater(top["score"], 0)
+
+    def test_sqlite_length_lookup_batches_across_the_parameter_limit(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = TalamusPaths(Path(tmp))
+            notes = [
+                _note("Short memory", "memory"),
+                _note("Long memory", "memory " + "detail " * 20),
+                _note("Archive memory", "memory archive"),
+                _note("Unrelated", "weather"),
+            ]
+            if build_search_index(paths, notes) != "sqlite-fts5":
+                self.skipTest("SQLite FTS5 is unavailable")
+            connect = sqlite3.connect
+            statements: list[str] = []
+
+            def connect_with_small_limit(*args, **kwargs):
+                conn = connect(*args, **kwargs)
+                conn.setlimit(sqlite3.SQLITE_LIMIT_VARIABLE_NUMBER, 2)
+                conn.set_trace_callback(statements.append)
+                return conn
+
+            expected = search_index(paths, "memory")
+            with mock.patch("talamus.indexes.sqlite3.connect", connect_with_small_limit):
+                self.assertEqual(search_index(paths, "memory"), expected)
+
+            self.assertEqual(len(expected), 3)
+            lookups = [sql for sql in statements if "hay_len FROM meta" in sql]
+            self.assertEqual(len(lookups), 2)
+            self.assertTrue(all("WHERE note_id IN" in sql for sql in lookups))
+            self.assertNotIn("'unrelated'", " ".join(lookups))
 
     def test_postings_fallback_matches_sqlite_ranking(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

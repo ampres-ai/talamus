@@ -84,7 +84,7 @@ Every number below traces to a
 | Book, cross-language + vague | hit@10 | **0.971** | 0.829 | 0.743 |
 | Book, cross-language + vague | recall@10 | **0.929** | 0.771 | 0.700 |
 
-Also measured in committed artifacts: **−97.7% tokens** per answer versus loading the brain into context, refusal **1.000** on out-of-scope questions, and search latency p95 **72.6 ms** at 10k notes / p50 **624 ms** at 100k.
+Also measured in committed artifacts: **−97.7% tokens** per answer versus loading the brain into context and refusal **1.000** on out-of-scope questions. At 100k synthetic notes, [plain SQLite search measured **375–380 ms p50**](https://github.com/ampres-ai/talamus/blob/main/benchmarks/results/2026-12-13-plain-search-100k.json), down from 531–556 ms on the same machine.
 
 The honest part: retrieval quality tracks the LLM you bring. With a strong expansion engine, `talamus-smart` leads a strong multilingual dense model (`multilingual-e5`) on every metric including ranking (nDCG 0.847 vs 0.837); with a weak or free one, e5 leads ranking while Talamus keeps the best hit/recall — and on a slow local engine, plain `search` beats `--smart` outright. Every number traces to a committed artifact; the losses stay on the table.
 
