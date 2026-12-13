@@ -264,6 +264,22 @@ def _query_trigrams(query: str) -> list[str]:
     return trigram_tokens(query).split()[:_MAX_QUERY_TRIGRAMS]
 
 
+def _candidate_lengths(conn: sqlite3.Connection, note_ids: list[str]) -> dict[str, int]:
+    """Read lengths for the blended candidates using the metadata primary key."""
+    batch_size = conn.getlimit(sqlite3.SQLITE_LIMIT_VARIABLE_NUMBER)
+    lengths: dict[str, int] = {}
+    for start in range(0, len(note_ids), batch_size):
+        batch = note_ids[start : start + batch_size]
+        placeholders = ", ".join("?" for _ in batch)
+        rows = conn.execute(
+            f"SELECT note_id, hay_len FROM meta WHERE note_id IN ({placeholders})", batch
+        ).fetchall()
+        lengths.update(
+            (str(note_id), int(length)) for note_id, length in rows if length is not None
+        )
+    return lengths
+
+
 def _search_sqlite(paths: TalamusPaths, query: str, limit: int) -> list[dict]:
     terms = list(dict.fromkeys(tokens(query)))
     grams = _query_trigrams(query)
@@ -302,11 +318,7 @@ def _search_sqlite(paths: TalamusPaths, query: str, limit: int) -> list[dict]:
         )
         if not blended:
             return []
-        hay_len = {
-            str(nid): int(length)
-            for nid, length in conn.execute("SELECT note_id, hay_len FROM meta").fetchall()
-            if length is not None
-        }
+        hay_len = _candidate_lengths(conn, list(blended))
         blended = _apply_length_penalty(blended, hay_len)
         top = sorted(blended.items(), key=lambda item: (-item[1], item[0]))[:limit]
         results = []
